@@ -1,0 +1,15 @@
+import { chromium } from "/home/box/.npm/_npx/9833c18b2d85bc59/node_modules/playwright-core/index.mjs";
+import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+const root = new URL("../docs", import.meta.url).pathname;
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+const srv = http.createServer((q, r) => { let p = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (p.endsWith("/")) p += "index.html"; fs.readFile(p, (e, d) => (e ? (r.writeHead(404), r.end()) : (r.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" }), r.end(d)))); }).listen(8831);
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const [w, h, q] = (process.argv[2] ?? "390x844").split(/x|\?/);
+const p = await browser.newPage({ viewport: { width: +w, height: +h } });
+p.on("console", (m) => m.type() === "error" && console.log("console:", m.text()));
+p.on("pageerror", (e) => console.log("pageerror:", e.message));
+await p.goto(`http://localhost:8831/${process.argv[3] ?? ""}`);
+await new Promise((r) => setTimeout(r, +(process.argv[4] ?? 2500)));
+await p.screenshot({ path: process.argv[5] ?? "/tmp/smoke.png" });
+console.log(JSON.stringify(await p.evaluate(() => window.__gohar?.state())));
+await browser.close(); srv.close();

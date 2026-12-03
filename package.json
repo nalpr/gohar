@@ -1,0 +1,26 @@
+{
+  "name": "gohar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun ./tools/build.ts",
+    "catalog": "bun ./tools/catalog.ts",
+    "dev": "bun ./tools/build.ts && python3 -m http.server -d docs 3710",
+    "proof": "bun ./tools/build.ts && node tools/levels-proof.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test ./src",
+    "verify:catalog": "bun ./tools/catalog.ts --check",
+    "verify": "bun run typecheck && bun run test && bun run verify:catalog && bun run build"
+  },
+  "dependencies": {
+    "@newkrok/nape-js": "3.43.5",
+    "@xstate/effect": "1.0.0-beta.3",
+    "effect": "4.1.7",
+    "pixi.js": "8.23.0",
+    "xstate": "6.0.0-beta.6"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}

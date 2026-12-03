@@ -1,0 +1,16 @@
+html, body { margin: 0; height: 100%; height: 100dvh; touch-action: none; position: fixed; inset: 0; width: 100%; background: #07060c; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#world { position: fixed; inset: 0; }
+#world canvas { display: block; }
+.chrome { position: fixed; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(10px, env(safe-area-inset-left)); z-index: 3; pointer-events: none; }
+.chrome button { pointer-events: auto; }
+.btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(242,198,97,.55); background: radial-gradient(circle at 35% 30%, rgba(242,198,97,.18), rgba(18,13,31,.85)); color: #f2c661; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn[hidden] { display: none; }
+.crown { display: flex; gap: 10px; align-items: center; pointer-events: none; }
+.crown i { width: 12px; height: 12px; transform: rotate(45deg); border: 1px solid rgba(242,198,97,.5); background: transparent; transition: background .6s, box-shadow .6s; }
+.crown i.on { background: var(--c); border-color: var(--c); box-shadow: 0 0 10px var(--c); }
+.crown i.here { outline: 1px solid #f6efe2; outline-offset: 3px; }
+.act { position: fixed; z-index: 3; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #f2c661; background: radial-gradient(circle at 35% 30%, #f7d98a, #b8862b 60%, #6b4a10); box-shadow: 0 0 24px rgba(242,198,97,.55), inset 0 -4px 10px rgba(0,0,0,.35); display: grid; place-items: center; cursor: pointer; padding: 0; animation: breathe 2.4s ease-in-out infinite; }
+.act svg { width: 34px; height: 34px; fill: #1a1206; stroke: #1a1206; stroke-width: 1.5; stroke-linejoin: round; }
+.act[hidden] { display: none; }
+@keyframes breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(242,198,97,.45); } 50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(242,198,97,.8); } }
