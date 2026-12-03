@@ -611,7 +611,7 @@ Legend: ● used · ◐ partly (some public members unused — listed) · ○ un
 - ○ `SignalWorldRead` (type, vendor/final-beast/src/signal.ts:247)
 - ● `openSignalNetwork` (function, vendor/final-beast/src/signal.ts:256) — src/models/grow.ts:97, src/models/threads.ts:92
 - ○ `SignalNetwork` (type, vendor/final-beast/src/signal.ts:429)
-- ● `signalPoint` (function, vendor/final-beast/src/signal.ts:444) — src/levels/threads.ts:101, src/models/grow.ts:108
+- ● `signalPoint` (function, vendor/final-beast/src/signal.ts:444) — src/levels/threads.ts:102, src/models/grow.ts:108
 - ○ `signalPorts` (function, vendor/final-beast/src/signal.ts:462)
 
 ## simulation

@@ -55,14 +55,16 @@ export class Stage {
     this.app.ticker.add((t) => this.twinkle(t));
   }
   fit() {
-    const w = window.innerWidth, h = window.innerHeight - CHROME;
+    const top = document.querySelector(".chrome")?.getBoundingClientRect().bottom ?? CHROME;
+    const bottom = document.getElementById("safe-bottom")?.getBoundingClientRect().height ?? 0;
+    const w = window.innerWidth, h = window.innerHeight - top - bottom;
     let s = Math.min(w / STAGE.w, h / STAGE.h);
     // no room beside the table (phones): keep a band below it for the action jewel
     const side = w - STAGE.w * s >= 200;
     if (!side) s = Math.min(w / STAGE.w, (h - 92) / STAGE.h);
     this.scale = s;
     this.ox = (w - STAGE.w * s) / 2;
-    this.oy = CHROME + (side ? (h - STAGE.h * s) / 2 : Math.max(0, (h - 92 - STAGE.h * s) / 2));
+    this.oy = top + (side ? (h - STAGE.h * s) / 2 : Math.max(0, (h - 92 - STAGE.h * s) / 2));
     this.root.scale.set(this.scale);
     this.root.position.set(this.ox, this.oy);
     this.onFit?.();

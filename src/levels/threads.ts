@@ -49,6 +49,7 @@ export const threads: Level = {
       const l = loads(t);
       l.forEach((strand, h) => strand.forEach((g) => {
         if (broken.has(g)) return;
+        if (busy && sprites[gems.indexOf(g)]!.y > ABYSS_Y - 20) return; // a fallen jewel has no thread
         const sp = sprites[gems.indexOf(g)]!;
         lines.moveTo(hooks[h]!.x, HOOK_Y).lineTo(sp.x, sp.y - 12).stroke({ width: 1, color: pearl, alpha: 0.55 });
       }));

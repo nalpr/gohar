@@ -19,9 +19,12 @@ writeFileSync(
   <head>
     ${head("Gohar")}
     <link rel="stylesheet" href="../../src/style/gohar.css" />
+    <meta name="description" content="Gohar · a wordless jewel box about owning your money" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <script type="module" src="../../src/main.ts"></script>
   </head>
-  <body><div id="world"></div></body>
+  <body><div id="world"></div><div id="splash" style="position:fixed;inset:0;display:grid;place-items:center;background:#07060c;z-index:9;transition:opacity .5s"><div style="width:44px;height:44px;transform:rotate(45deg);background:linear-gradient(135deg,#d7b3ff,#a463f2 55%,#4b237a);box-shadow:0 0 40px #a463f2aa;border:2px solid #f2c661;animation:gs 1.6s ease-in-out infinite"></div><style>@keyframes gs{50%{transform:rotate(45deg) scale(.82);opacity:.7}}</style></div></body>
 </html>
 `,
 );

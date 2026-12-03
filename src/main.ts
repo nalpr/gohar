@@ -21,7 +21,7 @@ const svg = {
 };
 document.body.insertAdjacentHTML(
   "beforeend",
-  `<div class="chrome"><button class="btn home" aria-label="home">${svg.home}</button><div class="crown">${levels.map((l) => `<i style="--c:${hex(stone[l.stone])}"></i>`).join("")}</div><button class="btn again" aria-label="again">${svg.again}</button></div><button class="act" hidden aria-label="go"></button>`,
+  `<div class="chrome"><button class="btn home" aria-label="home">${svg.home}</button><div class="crown">${levels.map((l) => `<i style="--c:${hex(stone[l.stone])}"></i>`).join("")}</div><button class="btn again" aria-label="again">${svg.again}</button></div><button class="act" hidden aria-label="go"></button><div id="safe-bottom"></div>`,
 );
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const actBtn = $<HTMLButtonElement>(".act");
@@ -35,9 +35,10 @@ let factsOf: () => unknown = () => undefined;
 let act: Action;
 
 function placeAct() {
-  const below = window.innerHeight - (stage.oy + 700 * stage.scale);
+  const sb = document.getElementById("safe-bottom")?.getBoundingClientRect().height ?? 0;
+  const below = window.innerHeight - sb - (stage.oy + 700 * stage.scale);
   const right = window.innerWidth - (stage.ox + 400 * stage.scale);
-  if (below >= 86) { actBtn.style.left = `${window.innerWidth / 2 - 38}px`; actBtn.style.top = `${window.innerHeight - below / 2 - 38}px`; }
+  if (below >= 86) { actBtn.style.left = `${window.innerWidth / 2 - 38}px`; actBtn.style.top = `${window.innerHeight - sb - below / 2 - 38}px`; }
   else if (right >= 100) { actBtn.style.left = `${stage.ox + 400 * stage.scale + Math.min(right / 2, 90) - 38}px`; actBtn.style.top = `${stage.oy + 600 * stage.scale}px`; }
   else { actBtn.style.left = `${window.innerWidth - 92}px`; actBtn.style.top = `${window.innerHeight - 92}px`; }
 }
@@ -128,6 +129,8 @@ $(".again").addEventListener("click", () => (current >= 0 ? open(current) : home
 
 await stage.init(document.getElementById("world")!);
 stage.onFit = placeAct;
+const splash = document.getElementById("splash");
+if (splash) { splash.style.opacity = "0"; setTimeout(() => splash.remove(), 600); }
 placeAct();
 const want = Number(new URLSearchParams(location.search).get("level"));
 if (want >= 1 && want <= levels.length) open(want - 1);

@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test ./src",
     "verify:catalog": "bun ./tools/catalog.ts --check",
-    "verify": "bun run typecheck && bun run test && bun run verify:catalog && bun run build"
+    "verify": "bun run typecheck && bun run test && bun run verify:catalog && bun run build && bun ./tools/verify-final-beast.ts"
   },
   "dependencies": {
     "@newkrok/nape-js": "3.43.5",
