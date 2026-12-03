@@ -25,3 +25,7 @@ export { makePath } from "../vendor/final-beast/src/headless";
 export { compilePhysical, startPhysicalTrial, checkpointPhysical, type PhysicalDefinition, type PhysicalSample } from "../vendor/final-beast/src/physics";
 // typed signals delivered on our clock (not in headless.ts)
 export { compileSignals, openSignalNetwork, signalPoint, type SignalDelivery } from "../vendor/final-beast/src/signal";
+// feedback + dependency evaluation (compounding is a discrete feedback; the haggle converges)
+export { compileDependencyEvaluation, evaluateDependencies, DependencyRejected, openDiscreteFeedback, runConvergence, FeedbackRejected } from "../vendor/final-beast/src/headless";
+// snap guides (spatial tool; not in headless.ts)
+export { chooseSnap, defineSnapRules } from "../vendor/final-beast/src/spatial-tool";

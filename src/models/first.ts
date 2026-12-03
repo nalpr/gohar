@@ -1,4 +1,4 @@
-import { Authoring, WorldRejected, emptyWorld, grant, makePath, nodeId } from "../engine";
+import { Authoring, WorldRejected, chooseSnap, defineSnapRules, emptyWorld, grant, makePath, nodeId } from "../engine";
 import { Table, must, node } from "./base";
 
 /**
@@ -61,13 +61,11 @@ export function flow(t: Table) {
 export const won = (g: Record<Cup | "leak", number>) => g.crown === cups.crown && g.home === cups.home;
 export const advice = (g: Record<Cup | "leak", number>): Cup | undefined => (g.crown < cups.crown ? "crown" : g.home < cups.home ? "home" : undefined);
 
-export function nearestSlot(p: { x: number; y: number }) {
-  let best = 0;
-  slotP.forEach((sp, i) => {
-    const q = at(sp), b = at(slotP[best]!);
-    if (Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y)) best = i;
-  });
-  return best;
+/** Snap guides (engine spatial tool): each slot is a guide; enter 90, leave 110 (latched). */
+export const slotGuides = defineSnapRules({ enter: 90, leave: 110, guides: slotP.map((p, i) => ({ id: `slot-${i}`, at: at(p), priority: 0 })) });
+export function snapSlot(p: { x: number; y: number }, latched?: string) {
+  const g = chooseSnap(slotGuides, p, latched);
+  return g ? Number(g.id.split("-")[1]) : undefined;
 }
 
 /** Reviewed authoring over cups only (never the leak). */

@@ -1,4 +1,5 @@
-import { compileSignals, emptyWorld, nodeId, openSignalNetwork, signalPoint, type SignalDelivery } from "../engine";
+import { Effect } from "effect";
+import { chooseSnap, defineSnapRules, compileDependencyEvaluation, evaluateDependencies, DependencyRejected, FeedbackRejected, openDiscreteFeedback, compileSignals, emptyWorld, nodeId, openSignalNetwork, signalPoint, type SignalDelivery } from "../engine";
 import { Table, must, node } from "./base";
 
 /**
@@ -23,7 +24,7 @@ export function growWorld() {
       node("sun", "sun", 70, 120),
       node("tree", "tree", 300, 430),
       node("sky", "frame", 70, 120),
-      node("seed", "seed", 200, 680),
+      node("seed", "seed", 200, 530),
     ],
     paths: [
       {
@@ -48,6 +49,12 @@ export const signals = {
   bindings: [],
 };
 
+/** Plots are snap guides; a release within 80 of one plants the seed there. */
+export const plotGuides = defineSnapRules({ enter: 80, leave: 80, guides: plots.map((_, i) => ({ id: `plot-${i}`, at: { x: plotX(i), y: PLOT_Y }, priority: 0 })) });
+export function snapPlot(p: { x: number; y: number }) {
+  const g = chooseSnap(plotGuides, p);
+  return g ? Number(g.id.split("-")[1]) : undefined;
+}
 export function plant(t: Table, i: number) {
   return t.moveTo("seed", plotX(i), PLOT_Y);
 }
@@ -59,6 +66,30 @@ export function plotOf(t: Table) {
 }
 export const finalValue = (startAge: number) => SEED * RATE ** (END - startAge);
 
+/**
+ * Compounding is feedback: this year's treasure reads last year's accepted treasure through a
+ * discrete boundary of a dependency graph. One delivered year = one accepted feedback step.
+ */
+export function compounding(seed = SEED) {
+  const plan = Effect.runSync(
+    compileDependencyEvaluation({
+      operations: [{ id: "grow", reads: ["treasure", "rate"], writes: ["treasure"] }],
+      boundaries: [{ id: "last-year", mode: "discrete", reads: [{ operation: "grow", value: "treasure" }] }],
+    }),
+  );
+  const programs = new Map([["grow", ({ treasure, rate }: Record<string, unknown>) => ({ treasure: Number(treasure) * Number(rate) })]]);
+  const fb = Effect.runSync(
+    openDiscreteFeedback({
+      initial: { treasure: seed },
+      step: ({ state }, rate: number) => {
+        const out = evaluateDependencies(plan, { current: { rate }, previous: new Map([["last-year", state]]), programs });
+        return out instanceof DependencyRejected ? new FeedbackRejected({ reason: "step" }) : { treasure: Number(out.treasure) };
+      },
+    }),
+  );
+  return { year: (rate = RATE) => Effect.runSync(fb.advance(rate)).state.treasure, read: () => fb.read() };
+}
+
 /** The year clock. tick(ms) sends one pulse per year due and returns the deliveries. */
 export function clock(t: Table) {
   const plot = plotOf(t);
@@ -66,12 +97,12 @@ export function clock(t: Table) {
   const net = openSignalNetwork(must(compileSignals(signals, t.read()), "signals"), t.execution, t.world);
   let now = 0;
   let age = plots[0] as number;
-  let value = SEED;
+  const tree = compounding();
   let grown = 0;
   const log: SignalDelivery[] = [];
   return {
     get age() { return age; },
-    get value() { return value; },
+    get value() { return tree.read().state.treasure; },
     get years() { return grown; },
     get done() { return age >= END && net.inFlight().length === 0; },
     flight: () => { const f = net.inFlight()[0]; return f ? signalPoint(f, now) : undefined; },
@@ -80,13 +111,14 @@ export function clock(t: Table) {
       now += ms;
       const due = Math.floor(now / YEAR_MS) + plots[0];
       while (age < Math.min(due, END)) {
-        // flush the previous year's signal before sending the next (one flight per route)
-        for (const d of net.advance(now)) { log.push(d); value *= RATE; grown++; }
-        if (age >= startAge && net.inFlight().length === 0) must(net.send("year", { kind: "pulse", value: age }, now), "send");
+        // each year lives at its own instant on our clock, so a slow frame never skips a year
+        const at = (age - plots[0]) * YEAR_MS;
+        for (const d of net.advance(at)) { log.push(d); tree.year(RATE); grown++; }
+        if (age >= startAge) must(net.send("year", { kind: "pulse", value: age }, at), "send");
         age++;
       }
-      for (const d of net.advance(now)) { log.push(d); value *= RATE; grown++; }
-      return value;
+      for (const d of net.advance(now)) { log.push(d); tree.year(RATE); grown++; }
+      return tree.read().state.treasure;
     },
   };
 }

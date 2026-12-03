@@ -46,7 +46,7 @@ function setAction(a: Action) {
   actBtn.hidden = !a;
   if (a) actBtn.innerHTML = svg[a.glyph];
 }
-actBtn.addEventListener("click", () => act?.run());
+actBtn.addEventListener("click", () => { if (!act) return; if (state.phase === "lost") state = { ...state, phase: "play", advice: undefined, facts: undefined }; act.run(); });
 function paintCrown() {
   const won = new Set(wonLevels(progress)); // engine fact from the progress World
   document.querySelectorAll(".crown i").forEach((el, i) => { el.classList.toggle("on", won.has(i)); el.classList.toggle("here", i === current); });

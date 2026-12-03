@@ -1,4 +1,5 @@
-import { Authoring, WorldRejected, emptyWorld, grant, nodeId } from "../engine";
+import { Effect, Exit } from "effect";
+import { Authoring, FeedbackRejected, WorldRejected, emptyWorld, grant, nodeId, runConvergence } from "../engine";
 import { Table, node } from "./base";
 
 /**
@@ -23,9 +24,48 @@ export function askWorld() {
   });
 }
 export const askOf = (t: Table) => vOf(t.at("ask")!.y);
+/**
+ * The haggle is a real convergence: each round you give a quarter of the gap and they give a
+ * quarter back, until the stones meet (residual < 0.05). The exact condition "they stay at the
+ * table" requires your opening to stay within their ceiling; otherwise the engine reports it unmet.
+ * The deal is where it converged (rounded up); the previews are the rounds we animate.
+ */
+export function haggle(ask: number) {
+  const mine = Math.max(ask, OFFER);
+  const exit = Effect.runSyncExit(
+    runConvergence({
+      initial: { mine, theirs: OFFER, opened: mine },
+      step: (s) => {
+        const gap = s.mine - s.theirs;
+        return { mine: s.mine - gap / 4, theirs: s.theirs + gap / 4, opened: s.opened };
+      },
+      residual: (_, n) => Math.abs(n.mine - n.theirs),
+      exact: [{ id: "they-stay", test: (c) => c.opened <= CEILING }],
+      tolerance: 0.05,
+      stepWork: 1,
+      limits: { maxIterations: 64, maxWork: 1000, maxPreviews: 24, yieldEvery: 8 },
+    }),
+  );
+  if (Exit.isSuccess(exit)) {
+    const v = exit.value;
+    return { walked: false, value: Math.ceil((v.value.mine + v.value.theirs) / 2 - 1e-6), rounds: v.previews.map((p) => p.state), unmet: [] as string[] };
+  }
+  const err = findRejected(exit);
+  return { walked: true, value: 0, rounds: (err?.previews ?? []).map((p) => p.state as { mine: number; theirs: number }), unmet: [...(err?.unmet ?? ["they-stay"])] };
+}
+function findRejected(exit: Exit.Exit<unknown, unknown>): FeedbackRejected | undefined {
+  let found: FeedbackRejected | undefined;
+  const walk = (x: unknown, depth = 0) => {
+    if (found || !x || typeof x !== "object" || depth > 6) return;
+    if (x instanceof FeedbackRejected) { found = x; return; }
+    for (const v of Object.values(x as object)) walk(v, depth + 1);
+  };
+  walk(exit);
+  return found;
+}
 export function deal(ask: number) {
-  if (ask > CEILING) return { walked: true, value: 0 };
-  return { walked: false, value: ask <= OFFER ? OFFER : Math.ceil((ask + OFFER) / 2) };
+  const h = haggle(ask);
+  return { walked: h.walked, value: h.value };
 }
 export const won = (d: { walked: boolean; value: number }) => !d.walked && d.value >= WORTH;
 export const advice = (d: { walked: boolean; value: number }) => (d.walked ? "lower" : d.value < WORTH ? "higher" : undefined);

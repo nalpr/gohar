@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import { feel, ghost } from "../kit/coach";
 import { gem, glow, icon } from "../kit/draw";
 import type { Table } from "../models/base";
-import { INCOME, at, cups, firstWorld, flow, leakP, metric, nearestSlot, order, reviewer, slotP, won, advice, type Cup } from "../models/first";
+import { INCOME, at, cups, firstWorld, flow, leakP, metric, snapSlot, order, reviewer, slotP, won, advice, type Cup } from "../models/first";
 import { gold, goldDeep, mix, stone, type Stone } from "../style/palette";
 import type { Level } from "./types";
 
@@ -71,6 +71,7 @@ export const first: Level = {
     for (const id of ["crown", "home", "joy", "leak"] as const) {
       const sp = sprites[id]!;
       let preview: ReturnType<typeof rev.preview> | undefined;
+      let latched: number | undefined;
       stage.drags.push({
         at: () => ({ x: sp.x, y: sp.y }),
         r: 38,
@@ -78,17 +79,18 @@ export const first: Level = {
         move: (p) => {
           if (busy) return;
           sp.position.set(p.x, p.y);
-          const i = nearestSlot(p), q = at(slotP[i]!);
-          ghostCup.visible = Math.hypot(q.x - p.x, q.y - p.y) < 90;
-          ghostCup.position.set(q.x, q.y);
+          latched = snapSlot(p, latched === undefined ? undefined : `slot-${latched}`);
+          ghostCup.visible = latched !== undefined;
+          if (latched !== undefined) ghostCup.position.copyFrom(at(slotP[latched]!));
         },
         up: (p) => {
           if (busy) return;
           ghostCup.visible = false;
-          const q = at(slotP[nearestSlot(p)]!);
-          if (Math.hypot(q.x - p.x, q.y - p.y) > 90) return sync(true);
+          const slot = snapSlot(p, latched === undefined ? undefined : `slot-${latched}`);
+          latched = undefined;
+          if (slot === undefined) return sync(true);
           // reviewed authoring: preview a ticket for this exact swap, then confirm that ticket
-          preview = rev.preview(id, nearestSlot(p));
+          preview = rev.preview(id, slot);
           if ("refused" in preview) {
             feel(stage, t.at(id)!, "no"); // the engine said: not yours (authority)
             ctx.lose("theirs", { refused: preview.refused!.reason });

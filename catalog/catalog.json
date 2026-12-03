@@ -2,15 +2,15 @@
  "engine": "nalpr/final-beast@75938e1",
  "totals": {
   "exports": 609,
-  "used": 33,
+  "used": 41,
   "partly": 3,
-  "unused": 573
+  "unused": 565
  },
  "values": {
   "exports": 333,
-  "used": 27,
+  "used": 35,
   "partly": 3,
-  "unused": 303
+  "unused": 295
  },
  "demos": {
   "exports": 1,
@@ -241,11 +241,11 @@
      "uses": [
       {
        "file": "src/models/ask.ts",
-       "line": 34
+       "line": 74
       },
       {
        "file": "src/models/first.ts",
-       "line": 76
+       "line": 74
       },
       {
        "file": "src/models/shield.ts",
@@ -413,7 +413,7 @@
       },
       {
        "name": "instances",
-       "used": false
+       "used": true
       }
      ],
      "uses": [],
@@ -524,11 +524,11 @@
      "uses": [
       {
        "file": "src/models/ask.ts",
-       "line": 34
+       "line": 74
       },
       {
        "file": "src/models/first.ts",
-       "line": 75
+       "line": 73
       }
      ],
      "status": "partly"
@@ -1778,7 +1778,7 @@
      "uses": [
       {
        "file": "src/models/ask.ts",
-       "line": 40
+       "line": 80
       },
       {
        "file": "src/models/base.ts",
@@ -1794,19 +1794,19 @@
       },
       {
        "file": "src/models/first.ts",
-       "line": 82
+       "line": 80
       },
       {
        "file": "src/models/first.ts",
-       "line": 83
+       "line": 81
       },
       {
        "file": "src/models/grow.ts",
-       "line": 30
+       "line": 31
       },
       {
        "file": "src/models/grow.ts",
-       "line": 32
+       "line": 33
       },
       {
        "file": "src/models/shield.ts",
@@ -2029,8 +2029,13 @@
      "kind": "error",
      "line": 27,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/grow.ts",
+       "line": 86
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "DependencyEvaluation",
@@ -2045,8 +2050,13 @@
      "kind": "const",
      "line": 81,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/grow.ts",
+       "line": 75
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "DependencyValues",
@@ -2069,8 +2079,13 @@
      "kind": "function",
      "line": 214,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/grow.ts",
+       "line": 85
+      }
+     ],
+     "status": "used"
     }
    ]
   },
@@ -2091,8 +2106,25 @@
      "kind": "error",
      "line": 11,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/ask.ts",
+       "line": 56
+      },
+      {
+       "file": "src/models/ask.ts",
+       "line": 57
+      },
+      {
+       "file": "src/models/ask.ts",
+       "line": 60
+      },
+      {
+       "file": "src/models/grow.ts",
+       "line": 86
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "FeedbackSnapshot",
@@ -2115,8 +2147,13 @@
      "kind": "const",
      "line": 75,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/grow.ts",
+       "line": 82
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "FeedbackTime",
@@ -2163,8 +2200,13 @@
      "kind": "const",
      "line": 210,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/ask.ts",
+       "line": 36
+      }
+     ],
+     "status": "used"
     }
    ]
   },
@@ -3012,7 +3054,7 @@
       },
       {
        "name": "anchor",
-       "used": false
+       "used": true
       },
       {
        "name": "control",
@@ -4544,7 +4586,7 @@
      "uses": [
       {
        "file": "src/models/grow.ts",
-       "line": 66
+       "line": 97
       },
       {
        "file": "src/models/threads.ts",
@@ -4561,7 +4603,7 @@
      "uses": [
       {
        "file": "src/models/grow.ts",
-       "line": 71
+       "line": 102
       },
       {
        "file": "src/models/threads.ts",
@@ -4602,7 +4644,7 @@
      "uses": [
       {
        "file": "src/models/grow.ts",
-       "line": 66
+       "line": 97
       },
       {
        "file": "src/models/threads.ts",
@@ -4626,8 +4668,12 @@
      "members": [],
      "uses": [
       {
+       "file": "src/levels/threads.ts",
+       "line": 101
+      },
+      {
        "file": "src/models/grow.ts",
-       "line": 77
+       "line": 108
       }
      ],
      "status": "used"
@@ -5068,16 +5114,34 @@
      "kind": "function",
      "line": 45,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/first.ts",
+       "line": 65
+      },
+      {
+       "file": "src/models/grow.ts",
+       "line": 53
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "chooseSnap",
      "kind": "function",
      "line": 61,
      "members": [],
-     "uses": [],
-     "status": "unused"
+     "uses": [
+      {
+       "file": "src/models/first.ts",
+       "line": 67
+      },
+      {
+       "file": "src/models/grow.ts",
+       "line": 55
+      }
+     ],
+     "status": "used"
     },
     {
      "name": "ProjectedGrab",
@@ -5344,7 +5408,7 @@
       },
       {
        "name": "anchor",
-       "used": false
+       "used": true
       },
       {
        "name": "bindProjectedGrab",
@@ -5672,7 +5736,7 @@
       },
       {
        "name": "reason",
-       "used": false
+       "used": true
       },
       {
        "name": "detail",
@@ -5714,7 +5778,7 @@
      "uses": [
       {
        "file": "src/models/ask.ts",
-       "line": 41
+       "line": 81
       },
       {
        "file": "src/models/base.ts",
@@ -5730,7 +5794,7 @@
       },
       {
        "file": "src/models/first.ts",
-       "line": 92
+       "line": 90
       },
       {
        "file": "src/models/progress.ts",
@@ -5781,7 +5845,7 @@
      "uses": [
       {
        "file": "src/models/ask.ts",
-       "line": 21
+       "line": 22
       },
       {
        "file": "src/models/first.ts",
@@ -5789,7 +5853,7 @@
       },
       {
        "file": "src/models/grow.ts",
-       "line": 21
+       "line": 22
       },
       {
        "file": "src/models/progress.ts",
